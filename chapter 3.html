@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1-Minute Software Quiz Game</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --accent-color: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --danger-color: #ef4444;
+            --success-color: #22c55e;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .quiz-container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            box-sizing: border-box;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #334155;
+            padding-bottom: 10px;
+        }
+
+        .timer {
+            background-color: var(--danger-color);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .score {
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+
+        h2 {
+            font-size: 1.25rem;
+            margin-bottom: 20px;
+        }
+
+        .btn-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .btn {
+            background-color: #334155;
+            color: var(--text-color);
+            border: none;
+            padding: 12px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            text-align: left;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .btn:hover:not(:disabled) {
+            background-color: #475569;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .btn.correct {
+            background-color: var(--success-color) !important;
+        }
+
+        .btn.wrong {
+            background-color: var(--danger-color) !important;
+        }
+
+        #next-btn {
+            background-color: var(--accent-color);
+            color: #0f172a;
+            font-weight: bold;
+            margin-top: 20px;
+            width: 100%;
+            display: none;
+            text-align: center;
+        }
+
+        #next-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .hide {
+            display: none !important;
+        }
+
+        #result-screen {
+            text-align: center;
+        }
+
+        #result-screen h1 {
+            margin-bottom: 10px;
+        }
+
+        #restart-btn {
+            background-color: var(--accent-color);
+            color: #0f172a;
+            font-weight: bold;
+            margin-top: 20px;
+            width: 100%;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="quiz-container">
+        <!-- Quiz Screen -->
+        <div id="game-screen">
+            <div class="quiz-header">
+                <span class="score">Score: <span id="score-val">0</span></span>
+                <span class="timer">⏳ <span id="time">60</span>s</span>
+            </div>
+            <div id="question-container">
+                <h2 id="question">Question text goes here</h2>
+                <div id="answer-buttons" class="btn-grid">
+                    <!-- Buttons injected via JS -->
+                </div>
+            </div>
+            <button id="next-btn" class="btn">Next Question</button>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hide">
+            <h1>Time's Up! / Quiz Complete</h1>
+            <p>Your final score is: <span id="final-score">0</span> out of <span id="total-questions">0</span></p>
+            <button id="restart-btn" class="btn" onclick="startGame()">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Which data structure operates on a Last-In, First-Out (LIFO) basis?",
+                answers: [
+                    { text: "Queue", correct: false },
+                    { text: "Stack", correct: true },
+                    { text: "Array", correct: false },
+                    { text: "Tree", correct: false }
+                ]
+            },
+            {
+                question: "What does HTML stand for?",
+                answers: [
+                    { text: "HyperText Markup Language", correct: true },
+                    { text: "High Tech Modern Language", correct: false },
+                    { text: "Hyper Transfer Markup Language", correct: false },
+                    { text: "HyperText Machine Language", correct: false }
+                ]
+            },
+            {
+                question: "Which of the following is primarily used for styling web pages?",
+                answers: [
+                    { text: "Python", correct: false },
+                    { text: "HTML", correct: false },
+                    { text: "CSS", correct: true },
+                    { text: "SQL", correct: false }
+                ]
+            },
+            {
+                question: "What is the extension of a JavaScript file?",
+                answers: [
+                    { text: ".java", correct: false },
+                    { text: ".js", correct: true },
+                    { text: ".script", correct: false },
+                    { text: ".json", correct: false }
+                ]
+            },
+            {
+                question: "Which company developed the Visual Studio Code editor?",
+                answers: [
+                    { text: "Google", correct: false },
+                    { text: "Apple", correct: false },
+                    { text: "Microsoft", correct: true },
+                    { text: "JetBrains", correct: false }
+                ]
+            },
+            {
+                question: "In object-oriented programming, what does DRY stand for?",
+                answers: [
+                    { text: "Dont Repeat Yourself", correct: true },
+                    { text: "Data Recovery Yield", correct: false },
+                    { text: "Do Render Yearly", correct: false },
+                    { text: "Digital Resource Yield", correct: false }
+                ]
+            }
+        ];
+
+        const gameScreen = document.getElementById('game-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionElement = document.getElementById('question');
+        const answerButtonsElement = document.getElementById('answer-buttons');
+        const nextButton = document.getElementById('next-btn');
+        const scoreVal = document.getElementById('score-val');
+        const timeDisplay = document.getElementById('time');
+        const finalScore = document.getElementById('final-score');
+        const totalQuestions = document.getElementById('total-questions');
+
+        let shuffledQuestions, currentQuestionIndex;
+        let score = 0;
+        let timeLeft = 60;
+        let timerInterval;
+        let answered = false;
+
+        function startGame() {
+            gameScreen.classList.remove('hide');
+            resultScreen.classList.add('hide');
+            shuffledQuestions = questions.sort(() => Math.random() - 0.5);
+            currentQuestionIndex = 0;
+            score = 0;
+            timeLeft = 60;
+            scoreVal.innerText = score;
+            timeDisplay.innerText = timeLeft;
+            
+            clearInterval(timerInterval);
+            startTimer();
+            setNextQuestion();
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timeDisplay.innerText = timeLeft;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    endGame();
+                }
+            }, 1000);
+        }
+
+        function setNextQuestion() {
+            resetState();
+            if (currentQuestionIndex < shuffledQuestions.length && timeLeft > 0) {
+                showQuestion(shuffledQuestions[currentQuestionIndex]);
+            } else {
+                endGame();
+            }
+        }
+
+        function showQuestion(question) {
+            questionElement.innerText = question.question;
+            question.answers.forEach(answer => {
+                const button = document.createElement('button');
+                button.innerText = answer.text;
+                button.classList.add('btn');
+                if (answer.correct) {
+                    button.dataset.correct = answer.correct;
+                }
+                button.addEventListener('click', selectAnswer);
+                answerButtonsElement.appendChild(button);
+            });
+        }
+
+        function resetState() {
+            nextButton.style.display = 'none';
+            answered = false;
+            while (answerButtonsElement.firstChild) {
+                answerButtonsElement.removeChild(answerButtonsElement.firstChild);
+            }
+        }
+
+        function selectAnswer(e) {
+            if (answered) return; // Prevent multiple clicks
+            answered = true;
+            
+            const selectedButton = e.target;
+            const correct = selectedButton.dataset.correct === 'true';
+
+            if (correct) {
+                score++;
+                scoreVal.innerText = score;
+                selectedButton.classList.add('correct');
+            } else {
+                selectedButton.classList.add('wrong');
+            }
+
+            Array.from(answerButtonsElement.children).forEach(button => {
+                if (button.dataset.correct === 'true') {
+                    button.classList.add('correct');
+                }
+                button.disabled = true;
+            });
+
+            if (shuffledQuestions.length > currentQuestionIndex + 1 && timeLeft > 0) {
+                nextButton.style.display = 'block';
+            } else {
+                setTimeout(endGame, 1000);
+            }
+        }
+
+        nextButton.addEventListener('click', () => {
+            currentQuestionIndex++;
+            setNextQuestion();
+        });
+
+        function endGame() {
+            clearInterval(timerInterval);
+            gameScreen.classList.add('hide');
+            resultScreen.classList.remove('hide');
+            finalScore.innerText = score;
+            totalQuestions.innerText = shuffledQuestions.length;
+        }
+
+        // Initialize game on load
+        startGame();
+    </script>
+</body>
+</html>
